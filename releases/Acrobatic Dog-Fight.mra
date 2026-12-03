@@ -1,0 +1,93 @@
+<misterromdescription>
+    <name>Acrobatic Dog-Fight</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Acrobatic Dog-Fight</series>
+    <year>1984</year>
+    <manufacturer>Technos Japan</manufacturer>
+    <category>Shooter</category>
+
+    <setname>dogfgt</setname>
+    <parent>dogfgt</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos6502</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>3</num_buttons>
+    <buttons names="Fire,Button 2,Button 3,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Select,Start,R,L"/>
+
+    <switches default="3B,FF,FF">
+        <dip name="Lives" bits="0" ids="3,5" values="1,0"/>
+        <dip name="Difficulty" bits="1" ids="Normal,Difficult" values="1,0"/>
+        <dip name="Demo Sounds" bits="2" ids="Off,On" values="1,0"/>
+        <dip name="Allow Continue" bits="3" ids="No,Yes"/>
+        <dip name="Screen" bits="6" ids="Upright,Cocktail"/>
+        <dip name="Control Panel" bits="7" ids="Upright,Cocktail"/>
+        <dip name="Coin A" bits="10,11" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Coin B" bits="12,13" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Flip Screen" bits="16" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="dogfgt.zip">
+        <part crc="e602a21c" name="bx00.52"/>
+        <part crc="4921c4fb" name="bx01.37"/>
+        <part crc="d11b50c3" name="bx02-5.36"/>
+        <part crc="0e4813fb" name="bx03-5.22"/>
+        <part crc="f8945f9d" name="bx04.117"/>
+        <part crc="3ade57ad" name="bx05.118"/>
+        <part crc="4a3b34cf" name="bx06.119"/>
+        <part crc="ae21f907" name="bx07.120"/>
+        <part crc="fd3245d7" name="bx17.56"/>
+        <part crc="03a5ef06" name="bx18.57"/>
+        <part crc="f62a16f4" name="bx19.58"/>
+        <part crc="8bf41b27" name="bx08.128"/>
+        <part crc="c3ea6509" name="bx09.127"/>
+        <part crc="474a1c64" name="bx10.126"/>
+        <part crc="ba67e382" name="bx11.125"/>
+        <part crc="102c0e1c" name="bx12.124"/>
+        <part crc="ca47de34" name="bx13.123"/>
+        <part crc="51b95bb4" name="bx14.122"/>
+        <part crc="cf45d025" name="bx15.121"/>
+        <part crc="d1933837" name="bx16.120"/>
+        <part repeat="0xE000">00</part>
+        <part crc="4e475f05" name="bx20.52"/>
+        <part crc="5de4319f" name="bx21.64"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            03 04 00 00 FF FF 3B FF FF FF 80 80 00 01 02 80
+            04 03 01 02 06 07 11 12 0C 0B 09 0A 0E 0F 13 14
+            00 00 00 00 00 00 00 00 05 0D 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            00 B2 80 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 06 07 00 4F 00 0B
+            00 00 06 09 00 01 01 01
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="80"></nvram>
+
+    <remark>Acrobatic Dog-Fight (Technos Japan)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

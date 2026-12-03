@@ -1,0 +1,53 @@
+Copyright (C) 2026 Rodimus
+
+mc68705p3: Motorola MC68705P3 / P5 microcontroller in SystemVerilog, own design from the behaviour of the MAME model.
+
+Upstream attribution
+--------------------
+  rtl/mc68705p3.sv (behaviour, cycle counts, timer and interrupt logic), verify/mame/*, verify/m68705_ref.h,
+  verify/gen_ref.py
+    derived from : MAME src/devices/cpu/m6805/m6805.cpp, m6805.h, 6805ops.hxx (Aaron Giles, Vas Crabb),
+                   m6805defs.h (Aaron Giles), m68705.cpp, m68705.h (Vas Crabb);
+                   verify/mame also holds MAME's src/mame/taito/taitosjsec.cpp / .h (Vas Crabb) and
+                   src/emu/diexec.cpp (Aaron Giles), used as reference only
+    authors      : Aaron Giles, Vas Crabb (MAME copyright-holders)
+    license      : BSD-3-Clause
+
+  (MAME's file headers name the copyright holders but give no year, so none is stated below.)
+
+  The md5 80eaf616 version of rtl/mc68705p3.sv this replaces stated no upstream; none of its code is kept.
+
+Everything in this chip folder is distributed under the BSD 3-Clause License below.
+
+BSD 3-Clause License
+--------------------
+
+Copyright (c) 2026 Rodimus
+Copyright (c) Aaron Giles, Vas Crabb
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

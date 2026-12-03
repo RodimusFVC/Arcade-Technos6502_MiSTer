@@ -1,0 +1,112 @@
+<misterromdescription>
+    <name>Syusse Oozumou</name>
+    <region>Japan</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Syusse Oozumou</series>
+    <year>1984</year>
+    <manufacturer>Technos Japan</manufacturer>
+    <category>Sports</category>
+
+    <setname>ssozumo</setname>
+    <parent>ssozumo</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos6502</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>vertical (ccw)</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Fire,Button 2,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="9F,FD">
+        <dip name="Coin B" bits="0,1" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Coin A" bits="2,3" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Unknown" bits="4" ids="Off,On" values="1,0"/>
+        <dip name="Cabinet" bits="5" ids="Upright,Cocktail"/>
+        <dip name="Controls" bits="6" ids="Single,Dual"/>
+        <dip name="Difficulty" bits="8" ids="Normal,Hard" values="1,0"/>
+        <dip name="Demo Sounds" bits="9" ids="Off,On" values="1,0"/>
+        <dip name="Unknown" bits="10" ids="Off,On" values="1,0"/>
+        <dip name="Unknown" bits="11" ids="Off,On" values="1,0"/>
+        <dip name="Unknown" bits="12" ids="Off,On" values="1,0"/>
+        <dip name="Unknown" bits="13" ids="Off,On" values="1,0"/>
+        <dip name="Unknown" bits="14" ids="Off,On" values="1,0"/>
+        <dip name="Unknown" bits="15" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="ssozumo.zip">
+        <part crc="86968f46" name="ic61.g01"/>
+        <part crc="1a5143dd" name="ic60.g11"/>
+        <part crc="d3df04d7" name="ic59.g21"/>
+        <part crc="0ee43a78" name="ic58.g31"/>
+        <part crc="ac77aa4c" name="ic57.g41"/>
+        <part crc="b64ec829" name="ic47.g50"/>
+        <part crc="630d7380" name="ic46.g60"/>
+        <part crc="1854b657" name="ic45.g70"/>
+        <part crc="40b9a0da" name="ic44.g80"/>
+        <part crc="20262064" name="ic43.g90"/>
+        <part crc="98d7e998" name="ic42.ga0"/>
+        <part crc="b4c7e612" name="ic22.gq0"/>
+        <part crc="90bb9fda" name="ic23.gr0"/>
+        <part crc="d8cd5c78" name="ic21.gs0"/>
+        <part crc="771116ca" name="ic69.gt0"/>
+        <part crc="68035bfd" name="ic59.gu0"/>
+        <part crc="cdda1f9f" name="ic81.gv0"/>
+        <part repeat="0x14000">00</part>
+        <part crc="523d29ad" name="ic33.gz0"/>
+        <part crc="0de202e1" name="ic30.gz2"/>
+        <part crc="6fbff4d2" name="ic32.gz1"/>
+        <part crc="18e7fe63" name="ic31.gz3"/>
+        <part repeat="0x9F80">00</part>
+        <part crc="d2342c50" name="ic06.gg0"/>
+        <part crc="14a3cb10" name="ic05.gh0"/>
+        <part crc="169276c1" name="ic04.gi0"/>
+        <part crc="e71b9f28" name="ic03.gj0"/>
+        <part crc="6e94773c" name="ic02.gk0"/>
+        <part crc="40f67cc4" name="ic29.gl0"/>
+        <part crc="8c97b1a2" name="ic28.gm0"/>
+        <part crc="be8bb3dd" name="ic27.gn0"/>
+        <part crc="9c098a2c" name="ic26.go0"/>
+        <part crc="f73f8a76" name="ic25.gp0"/>
+        <part crc="cdd7f2eb" name="ic44.gb0"/>
+        <part crc="7b4c632e" name="ic43.gc0"/>
+        <part crc="cd1c8fe6" name="ic42.gd0"/>
+        <part crc="935578d0" name="ic41.ge0"/>
+        <part crc="5a3bf1ba" name="ic40.gf0"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            06 10 00 00 FF FF 9F FD FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            00 3F C0 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 00 24 00 03 00 00
+            00 00 07 14 00 74 42 40
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="119"></nvram>
+
+    <remark>Syusse Oozumou (Japan) (Technos Japan)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

@@ -1,0 +1,89 @@
+<misterromdescription>
+    <name>The Big Pro Wrestling! (Set 2)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>The Big Pro Wrestling!</series>
+    <year>1983</year>
+    <manufacturer>Technos Japan</manufacturer>
+    <category>Sports</category>
+
+    <setname>bigprowra</setname>
+    <parent>bigprowr</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos6502</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>vertical (ccw)</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Fire,Button 2,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="8F,01">
+        <dip name="Coin A" bits="0,1" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Coin B" bits="2,3" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Unused" bits="4" ids="Off,On"/>
+        <dip name="Cabinet" bits="5,6" ids="Upright,Upright; Dual Controls,Cocktail; Single Controls,Cocktail" values="0,2,1,3"/>
+        <dip name="Difficulty" bits="8" ids="Normal,Hard" values="1,0"/>
+        <dip name="Demo Sounds" bits="9" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="bigprowra.zip|bigprowr.zip">
+        <part crc="4f711b0a" name="xa-0.ic20"/>
+        <part crc="5471efc3" name="xa-1.ic33"/>
+        <part crc="353ed84f" name="xa-2.ic34"/>
+        <part crc="4f1b7203" name="xa-3.ic46"/>
+        <part crc="0558e1d8" name="bf04-.ic8"/>
+        <part crc="c1073f24" name="bf05-.ic7"/>
+        <part crc="208cd081" name="bf06-.ic6"/>
+        <part crc="34a033dc" name="bf07-.ic3"/>
+        <part crc="eafe8056" name="bf08-.ic2"/>
+        <part crc="d589ce1b" name="bf09-.ic1"/>
+        <part crc="48165902" name="x-1.ic89"/>
+        <part crc="c3fe99c1" name="bf11-.ic94"/>
+        <part crc="c8717a46" name="bf12-.ic103"/>
+        <part crc="ecfa581d" name="x-2.ic91"/>
+        <part crc="a6721142" name="bf14-.ic95"/>
+        <part crc="60ae1078" name="bf15-.ic105"/>
+        <part crc="75ee5705" name="x-3.ic93"/>
+        <part crc="ccf42380" name="bf17-.ic96"/>
+        <part crc="fd6f006d" name="bf18-.ic107"/>
+        <part repeat="0x10000">00</part>
+        <part crc="b6ee1483" name="fko.ic8"/>
+        <part crc="24da2b63" name="fjo.ic25"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            04 14 00 00 FF FF 8F 01 FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 11 12 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            00 19 80 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 04 06 01 2C 00 19
+            00 00 00 32 00 03 00 05
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="303"></nvram>
+
+    <remark>The Big Pro Wrestling! (Set 2) (Technos Japan)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

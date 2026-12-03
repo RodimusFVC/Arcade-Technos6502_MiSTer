@@ -1,0 +1,89 @@
+<misterromdescription>
+    <name>Mysterious Stones: Dr. John's Adventure</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Mysterious Stones: Dr. John's Adventure</series>
+    <year>1984</year>
+    <manufacturer>Technos Japan</manufacturer>
+    <category>Maze</category>
+
+    <setname>mystston</setname>
+    <parent>mystston</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos6502</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>vertical (ccw)</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>4-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Fire,Button 2,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="FB,9F">
+        <dip name="Lives" bits="0" ids="3,5" values="1,0"/>
+        <dip name="Difficulty" bits="1" ids="Easy,Hard" values="1,0"/>
+        <dip name="Demo Sounds" bits="2" ids="Off,On" values="1,0"/>
+        <dip name="Coin A" bits="8,9" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Coin B" bits="10,11" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Flip Screen" bits="13" ids="Off,On"/>
+        <dip name="Cabinet" bits="14" ids="Upright,Cocktail"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="mystston.zip">
+        <part crc="7bd9c6cd" name="rom6.bin"/>
+        <part crc="a83f04a6" name="rom5.bin"/>
+        <part crc="46c73714" name="rom4.bin"/>
+        <part crc="34f8b8a3" name="rom3.bin"/>
+        <part crc="bfd22cfc" name="rom2.bin"/>
+        <part crc="fb163e38" name="rom1.bin"/>
+        <part crc="85c83806" name="ms6"/>
+        <part crc="b146c6ab" name="ms9"/>
+        <part crc="d025f84d" name="ms7"/>
+        <part crc="d85015b5" name="ms10"/>
+        <part crc="53765d89" name="ms8"/>
+        <part crc="919ee527" name="ms11"/>
+        <part crc="72d8331d" name="ms12"/>
+        <part crc="845a1f9b" name="ms13"/>
+        <part crc="822874b0" name="ms14"/>
+        <part crc="4594e53c" name="ms15"/>
+        <part crc="2f470b0f" name="ms16"/>
+        <part crc="38966d1b" name="ms17"/>
+        <part repeat="0x12000">00</part>
+        <part crc="e802d6cf" name="ic61"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            02 11 00 00 FF FF FB 9F FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 11 12 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            00 33 00 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 03 08 00 37 00 0C
+            00 00 00 1A 00 05 00 00
+            00 00 10 33 00 08 40 41
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="68"></nvram>
+
+    <remark>Mysterious Stones: Dr. John's Adventure (Technos Japan)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

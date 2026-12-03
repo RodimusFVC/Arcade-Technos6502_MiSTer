@@ -1,0 +1,94 @@
+<misterromdescription>
+    <name>Bogey Manor</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Bogey Manor</series>
+    <year>1985</year>
+    <manufacturer>Technos Japan</manufacturer>
+    <category>Platform</category>
+
+    <setname>bogeyman</setname>
+    <parent>bogeyman</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Technos6502</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Fire,Button 2,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="DF,FF">
+        <dip name="Coin A" bits="0,1" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Coin B" bits="2,3" ids="2C/1C,1C/1C,1C/2C,1C/3C" values="0,3,2,1"/>
+        <dip name="Demo Sounds" bits="4" ids="Off,On"/>
+        <dip name="Cabinet" bits="5" ids="Upright,Cocktail"/>
+        <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
+        <dip name="Allow Continue" bits="7" ids="No,Yes"/>
+        <dip name="Lives" bits="8" ids="3,5" values="1,0"/>
+        <dip name="Bonus Life" bits="9" ids="50K,None" values="1,0"/>
+        <dip name="Difficulty" bits="10,11" ids="Easy,Normal,Hard,Hardest" values="2,3,1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="bogeyman.zip">
+        <part crc="ea90d637" name="j20.c14"/>
+        <part crc="0a8f218d" name="j10.c15"/>
+        <part crc="5d486de9" name="j00.c17"/>
+        <part crc="fdc787bf" name="j70.h15"/>
+        <part repeat="0x4000">00</part>
+        <part crc="cc03ceb2" name="j60.c17" offset="0x0" length="0x1000"/>
+        <part repeat="0x1000">00</part>
+        <part crc="cc03ceb2" name="j60.c17" offset="0x1000" length="0x1000"/>
+        <part crc="41af81c0" name="j30.c9"/>
+        <part crc="8b438421" name="j40.c7"/>
+        <part crc="b507157f" name="j50.c5"/>
+        <part crc="46b2d4d0" name="j90.h12"/>
+        <part crc="77ebd0a4" name="j80.h13"/>
+        <part crc="f2aa05ed" name="ja0.h10" offset="0x0" length="0x1000"/>
+        <part repeat="0x1000">00</part>
+        <part crc="f2aa05ed" name="ja0.h10" offset="0x1000" length="0x1000"/>
+        <part repeat="0x1000">00</part>
+        <part crc="f2aa05ed" name="ja0.h10" offset="0x2000" length="0x1000"/>
+        <part repeat="0x1000">00</part>
+        <part crc="f2aa05ed" name="ja0.h10" offset="0x3000" length="0x1000"/>
+        <part repeat="0x4000">00</part>
+        <part crc="4a7c5367" name="82s129.5k"/>
+        <part crc="b6127713" name="82s129.6k"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            01 00 00 00 FF 7F DF FF FF FF 80 80 00 01 80 80
+            05 06 02 01 03 04 13 14 0D 0E 0A 09 0B 0C 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 11 12 16
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            00 4C 80 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 00 00 21 00 03 00 01
+            00 00 13 E0 00 29 00 1E
+            00 00 14 09 00 27 0F 00
+        </part>
+    </rom>
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="83"></nvram>
+
+    <remark>Bogey Manor (Technos Japan)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>
