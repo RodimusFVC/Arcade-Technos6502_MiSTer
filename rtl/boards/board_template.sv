@@ -7,7 +7,7 @@
 //  Boards go in rtl/boards/<board>/; replace the board's tie-off in the dispatcher. Keep only the slots the board uses
 //  (slot users: setup note Pool contract); an unused output slot is driven to its idle value by the dispatcher.
 //  Slots: t65_0 main CPU, t65_1 sub / sound CPU, ay8910_0 / 1 PSGs, mc68705p3_0 MCU (maniach; rom_* fields are the
-//  dispatcher's, leave them 0). maniach phase adds m6809r_0 (sound CPU) and ym3526_0 (type pending).
+//  dispatcher's, leave them 0). maniach phase adds m6809_0 (sound CPU) and ym3526_0 (type pending).
 //  ROM: rom0 / rom1 = the packed store's two read ports (index-0 addresses, board region bases from tools/gen_mra.py),
 //  prom = the colour PROM block (index-0 0x36000 + offset). RAM: pr_i / pr_o = RAM blocks 0-5 (block map: dispatcher;
 //  5 = sprite line buffer).

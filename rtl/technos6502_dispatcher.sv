@@ -68,9 +68,10 @@ localparam int MCU_BASE    = 'h36800;
 localparam chip_pool_pkg::t65_i_t       T65_IDLE = '0;
 localparam chip_pool_pkg::ay8910_i_t    AY_IDLE  = {1'b1, {($bits(chip_pool_pkg::ay8910_i_t) - 1){1'b0}}};
 localparam chip_pool_pkg::mc68705p3_i_t MCU_IDLE = {1'b1, {($bits(chip_pool_pkg::mc68705p3_i_t) - 1){1'b0}}};
-// m6809r idle: held in reset, HALT / IRQ / FIRQ / NMI inactive, no clock enables
-localparam chip_pool_pkg::m6809r_i_t    M6809_IDLE = '{reset_n: 1'b0, halt_n: 1'b1, fall_e: 1'b0, fall_q: 1'b0,
-                                                       irq_n: 1'b1, firq_n: 1'b1, nmi_n: 1'b1, d: 8'h00};
+// m6809 idle: held in reset, HALT / IRQ / FIRQ / NMI inactive, E / Q low
+localparam chip_pool_pkg::m6809_i_t     M6809_IDLE = '{reset_n: 1'b0, halt_n: 1'b1, cen4: 1'b0, e: 1'b0, q: 1'b0,
+                                                       irq_n: 1'b1, firq_n: 1'b1, nmi_n: 1'b1, mrdy: 1'b1,
+                                                       dmabreq_n: 1'b1, tsc: 1'b0, d: 8'h00};
 // ym3526 idle: held in power-on reset, bus inactive
 localparam chip_pool_pkg::ym3526_i_t    YM_IDLE = '{rst: 1'b1, ce: 1'b0, cs_n: 1'b1, we_n: 1'b1, rd_n: 1'b1, a0: 1'b0,
                                                     din: 8'h00, ic_n: 1'b1};
@@ -83,8 +84,8 @@ chip_pool_pkg::ay8910_i_t    ay8910_0_i, ay8910_1_i;
 chip_pool_pkg::ay8910_o_t    ay8910_0_o, ay8910_1_o;
 chip_pool_pkg::mc68705p3_i_t mc68705p3_0_i;
 chip_pool_pkg::mc68705p3_o_t mc68705p3_0_o;
-chip_pool_pkg::m6809r_i_t    m6809r_0_i;
-chip_pool_pkg::m6809r_o_t    m6809r_0_o;
+chip_pool_pkg::m6809_i_t    m6809_0_i;
+chip_pool_pkg::m6809_o_t    m6809_0_o;
 chip_pool_pkg::ym3526_i_t    ym3526_0_i;
 chip_pool_pkg::ym3526_o_t    ym3526_0_o;
 
@@ -137,13 +138,15 @@ assign mc68705p3_0_o.pb_ddr       = mcu_pb_ddr;
 assign mc68705p3_0_o.pc_out       = mcu_pc_out;
 assign mc68705p3_0_o.pc_ddr       = mcu_pc_ddr;
 
-// m6809r_0: MC6809E sound CPU (1.5 MHz) - maniach. Greg Miller's mc6809is (vendor, rtl/cpu/MC6809/)
-mc6809is m6809r_0
+// m6809_0: MC6809E sound CPU (1.5 MHz) - maniach: chips-repo m6809sv (E / Q levels from the board)
+m6809sv #(.MODEL("MC6809E")) m6809_0
 (
-    .CLK(clk), .fallE_en(m6809r_0_i.fall_e), .fallQ_en(m6809r_0_i.fall_q), .D(m6809r_0_i.d), .DOut(m6809r_0_o.dout),
-    .ADDR(m6809r_0_o.a), .RnW(m6809r_0_o.rw), .BS(), .BA(), .nIRQ(m6809r_0_i.irq_n), .nFIRQ(m6809r_0_i.firq_n),
-    .nNMI(m6809r_0_i.nmi_n), .AVMA(), .BUSY(), .LIC(m6809r_0_o.lic), .nHALT(m6809r_0_i.halt_n),
-    .nRESET(m6809r_0_i.reset_n), .nDMABREQ(1'b1), .RegData()
+    .clk(clk), .cen4(1'b0), .e_in(m6809_0_i.e), .q_in(m6809_0_i.q), .reset_n(m6809_0_i.reset_n),
+    .halt_n(m6809_0_i.halt_n), .nmi_n(m6809_0_i.nmi_n), .firq_n(m6809_0_i.firq_n), .irq_n(m6809_0_i.irq_n),
+    .mrdy(1'b1), .dmabreq_n(1'b1), .tsc(1'b0), .d(m6809_0_i.d),
+    .a(m6809_0_o.a), .dout(m6809_0_o.dout), .rw(m6809_0_o.rw), .ba(m6809_0_o.ba), .bs(m6809_0_o.bs),
+    .e(m6809_0_o.e), .q(m6809_0_o.q), .lic(m6809_0_o.lic), .avma(m6809_0_o.avma),
+    .busy(m6809_0_o.busy), .drive(m6809_0_o.drive)
 );
 
 // ym3526_0: YM3526 OPL (3 MHz) - maniach
@@ -631,10 +634,10 @@ ssozumo_board ssozumo
     .hs_access(hs_access)
 );
 
-// maniach (variant 7): t65_0 main, m6809r_0 sound, ym3526_0, mc68705p3_0, RAM blocks 0, 2, 3, 4, 5, DDR3 row port
+// maniach (variant 7): t65_0 main, m6809_0 sound, ym3526_0, mc68705p3_0, RAM blocks 0, 2, 3, 4, 5, DDR3 row port
 chip_pool_pkg::t65_i_t       man_t65_0_i;
 chip_pool_pkg::mc68705p3_i_t man_mc68705p3_0_i;
-chip_pool_pkg::m6809r_i_t    man_m6809r_0_i;
+chip_pool_pkg::m6809_i_t    man_m6809_0_i;
 chip_pool_pkg::ym3526_i_t    man_ym3526_0_i;
 ram_pool_pkg::pram_i_t [RAM_BLOCKS-1:0] man_pr_i;
 logic [ROM_AW-1:0] man_rom0_a, man_rom1_a;
@@ -655,8 +658,8 @@ maniach_board maniach
     .in_ports(in_ports),
     .t65_0_i(man_t65_0_i),
     .t65_0_o(t65_0_o),
-    .m6809r_0_i(man_m6809r_0_i),
-    .m6809r_0_o(m6809r_0_o),
+    .m6809_0_i(man_m6809_0_i),
+    .m6809_0_o(m6809_0_o),
     .ym3526_0_i(man_ym3526_0_i),
     .ym3526_0_o(ym3526_0_o),
     .mc68705p3_0_i(man_mc68705p3_0_i),
@@ -702,7 +705,7 @@ assign ay8910_1_i = is_bog ? bog_ay8910_1_i : is_mys ? mys_ay8910_1_i : is_dog ?
                     is_tag ? tag_ay8910_1_i : is_mat ? mat_ay8910_1_i : is_sso ? sso_ay8910_1_i : AY_IDLE;
 
 assign mc68705p3_0_i = is_man ? man_mc68705p3_0_i : MCU_IDLE;
-assign m6809r_0_i    = is_man ? man_m6809r_0_i : M6809_IDLE;
+assign m6809_0_i    = is_man ? man_m6809_0_i : M6809_IDLE;
 assign ym3526_0_i    = is_man ? man_ym3526_0_i : YM_IDLE;
 
 assign pool_i = is_tc  ? tc_pr_i  : is_bog ? bog_pr_i : is_mys ? mys_pr_i : is_dog ? dog_pr_i : is_tag ? tag_pr_i :

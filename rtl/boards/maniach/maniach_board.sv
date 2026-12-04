@@ -12,7 +12,7 @@
 //  3041 read = flags (bit 0 = MCU flag clear, bit 1 = host flag clear). MCU PA = host latch while PB1 is low (wired
 //  AND with its open-drain PA), PB1 rising clears the host flag, PB2 low sets the MCU flag and its falling edge
 //  latches PA; PC0 = host flag, PC1 = MCU flag clear.
-//  Pools: t65_0 main CPU, m6809r_0 sound CPU, ym3526_0, mc68705p3_0 MCU, RAM blocks 0 (work 0000-07FF incl. sprites
+//  Pools: t65_0 main CPU, m6809_0 sound CPU, ym3526_0, mc68705p3_0 MCU, RAM blocks 0 (work 0000-07FF incl. sprites
 //  0780-07DF; port B = sprite engine, hiscore while it reads / writes), 2 (front chars: video 1000-13FF, colour 1400-17FF;
 //  port B = video), 3 (background pages: video 2000-21FF / colour 2200-23FF, video 2400-25FF / colour 2600-27FF;
 //  port B = video), 4 (sound RAM 0000-0FFF), 5 (sprite line buffer). rom0 = char + tile fetch, rom1 = main CPU + sound
@@ -33,8 +33,8 @@ module maniach_board
 
     output chip_pool_pkg::t65_i_t       t65_0_i,
     input  chip_pool_pkg::t65_o_t       t65_0_o,
-    output chip_pool_pkg::m6809r_i_t    m6809r_0_i,
-    input  chip_pool_pkg::m6809r_o_t    m6809r_0_o,
+    output chip_pool_pkg::m6809_i_t    m6809_0_i,
+    input  chip_pool_pkg::m6809_o_t    m6809_0_o,
     output chip_pool_pkg::ym3526_i_t    ym3526_0_i,
     input  chip_pool_pkg::ym3526_o_t    ym3526_0_o,
     output chip_pool_pkg::mc68705p3_i_t mc68705p3_0_i,
@@ -94,6 +94,11 @@ wire       cpu_ce  = div == 5'd31 && !pause;   // main M6502 cycle
 wire       cpu_rom = div == 5'd29;             // rom1 slot for the main CPU (data latched at 30)
 wire       snd_ce  = div == 5'd31 && !pause;   // sound MC6809E: E falls (bus cycle ends)
 wire       snd_q   = div == 5'd23 && !pause;   // sound MC6809E: Q falls
+// sound MC6809E E / Q levels: each falls on its enable above, rises 16 clk before (Q at 7, E at 15); pause holds them
+logic snd_e_r = 1'b0, snd_q_r = 1'b0;
+wire  snd_e_lv = snd_ce ? 1'b0 : (div == 5'd15 && !pause) ? 1'b1 : snd_e_r;
+wire  snd_q_lv = snd_q  ? 1'b0 : (div == 5'd7  && !pause) ? 1'b1 : snd_q_r;
+always_ff @(posedge clk) begin snd_e_r <= snd_e_lv; snd_q_r <= snd_q_lv; end
 wire       snd_rom = div == 5'd27;             // rom1 slot for the sound CPU (data latched at 28)
 wire       ym_ce   = div[3:0] == 4'd7 && !pause; // YM3526 clock 3 MHz
 wire       mcu_ce  = div[3:0] == 4'd11 && !pause; // MCU oscillator 3 MHz
@@ -247,9 +252,9 @@ end
 
 /////////////////////////////  Sound CPU  /////////////////////////////
 
-wire [15:0] sa   = m6809r_0_o.a;
-wire  [7:0] sdo  = m6809r_0_o.dout;
-wire        srd  = m6809r_0_o.rw;
+wire [15:0] sa   = m6809_0_o.a;
+wire  [7:0] sdo  = m6809_0_o.dout;
+wire        srd  = m6809_0_o.rw;
 wire        snd_we = snd_ce && !srd;
 
 wire s_sel_ram = sa[15:12] == 4'h0;            // 0000-0FFF
@@ -272,14 +277,18 @@ end
 logic [7:0] dac;
 
 always_comb begin
-    m6809r_0_i.reset_n = ~reset;
-    m6809r_0_i.halt_n  = 1'b1;
-    m6809r_0_i.fall_e  = snd_ce;
-    m6809r_0_i.fall_q  = snd_q;
-    m6809r_0_i.irq_n   = ~latch_full;
-    m6809r_0_i.firq_n  = ym3526_0_o.irq_n;
-    m6809r_0_i.nmi_n   = 1'b1;
-    m6809r_0_i.d       = snd_di;
+    m6809_0_i.reset_n = ~reset;
+    m6809_0_i.halt_n  = 1'b1;
+    m6809_0_i.cen4    = 1'b0;
+    m6809_0_i.e       = snd_e_lv;
+    m6809_0_i.q       = snd_q_lv;
+    m6809_0_i.mrdy    = 1'b1;
+    m6809_0_i.dmabreq_n = 1'b1;
+    m6809_0_i.tsc     = 1'b0;
+    m6809_0_i.irq_n   = ~latch_full;
+    m6809_0_i.firq_n  = ym3526_0_o.irq_n;
+    m6809_0_i.nmi_n   = 1'b1;
+    m6809_0_i.d       = snd_di;
 end
 
 // sound latch: written by the main CPU at 3010 (sound IRQ), read by the sound CPU at 2004 (clears it); 2002 DAC

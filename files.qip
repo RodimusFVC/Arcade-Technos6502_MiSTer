@@ -25,7 +25,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/fmsv/fmsv_fp.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym3526sv/ym3526sv.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym3526sv/ym3526sv_fleet.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/mc68705p3/mc68705p3.sv
-set_global_assignment -name VERILOG_FILE rtl/cpu/MC6809/mc6809is.v
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6809sv/m6809sv_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6809sv/m6809sv.sv
 
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/art/artwork.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/art/art_resample.sv
