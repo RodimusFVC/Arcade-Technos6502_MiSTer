@@ -37,6 +37,16 @@
         <dip name="Difficulty" bits="8,9" ids="Easy,Medium,Hard,Hardest" values="3,2,1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            07 14 00 00 FF FF DF FF FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="maniach.zip">
         <part crc="a6da1ba8" name="mc-mb2.bin"/>
@@ -79,16 +89,6 @@
         <part crc="5421769e" name="mc-mu0.bin"/>
         <part crc="36fc3e2d" name="mc-mv0.bin"/>
         <part crc="135dce4c" name="mc-mw0.bin"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            07 14 00 00 FF FF DF FF FF FF 80 80 00 01 80 80
-            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-        </part>
     </rom>
 
     <!-- Index 3: Hiscore -->

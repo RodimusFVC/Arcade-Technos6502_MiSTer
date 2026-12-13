@@ -37,6 +37,16 @@
         <dip name="Difficulty" bits="8,9" ids="Easy,Medium,Hard,Hardest" values="3,2,1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 14 00 00 FF FF DF FF FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="excthour.zip|matmania.zip">
         <part crc="c453e855" name="e29"/>
@@ -77,16 +87,6 @@
         <part crc="ed3c3476" name="ko-00"/>
         <part crc="9c84a969" name="kp-00"/>
         <part crc="fa2f0003" name="kq-00"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            05 14 00 00 FF FF DF FF FF FF 80 80 00 01 80 80
-            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-        </part>
     </rom>
 
     <!-- Index 3: Hiscore -->

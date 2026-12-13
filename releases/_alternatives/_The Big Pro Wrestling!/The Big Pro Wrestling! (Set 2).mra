@@ -36,6 +36,16 @@
         <dip name="Demo Sounds" bits="9" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            04 14 00 00 FF FF 8F 01 FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 11 12 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="bigprowra.zip|bigprowr.zip">
         <part crc="4f711b0a" name="xa-0.ic20"/>
@@ -60,16 +70,6 @@
         <part repeat="0x10000">00</part>
         <part crc="b6ee1483" name="fko.ic8"/>
         <part crc="24da2b63" name="fjo.ic25"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            04 14 00 00 FF FF 8F 01 FF FF 80 80 00 01 80 80
-            04 03 01 02 05 06 11 12 0C 0B 09 0A 0D 0E 13 14
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-        </part>
     </rom>
 
     <!-- Index 3: Hiscore -->

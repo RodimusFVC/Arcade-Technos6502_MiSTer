@@ -244,10 +244,12 @@ always_comb begin
     mc68705p3_0_i.irq_n    = ~host_flag;
     mc68705p3_0_i.pa_in    = latch_drv ? host_latch : 8'hFF;
     mc68705p3_0_i.pb_in    = 8'hFF;
-    mc68705p3_0_i.pc_in    = {2'b11, ~mcu_flag, host_flag};
+    mc68705p3_0_i.pc_in    = {6'b111111, ~mcu_flag, host_flag};   // P3: bits 3:0 (upper bits unused)
     mc68705p3_0_i.rom_wr   = 1'b0;
-    mc68705p3_0_i.rom_addr = 11'd0;
+    mc68705p3_0_i.rom_addr = 12'd0;
     mc68705p3_0_i.rom_data = 8'd0;
+    mc68705p3_0_i.pd_in    = 8'hFF;              // R3-only fields of the pool type: tied (P3)
+    mc68705p3_0_i.an_in    = 32'hFFFFFFFF;
 end
 
 /////////////////////////////  Sound CPU  /////////////////////////////
@@ -331,6 +333,7 @@ always_comb begin
     ym3526_0_i.a0   = ym_a0;
     ym3526_0_i.din  = ym_din;
     ym3526_0_i.ic_n = 1'b1;
+    ym3526_0_i.opl2 = 1'b0;                     // YM3526 (TYPE 0 ignores it)
 end
 
 // YM3526 at 1.0, 8-bit DAC (-1 .. +1) at 0.40, one speaker

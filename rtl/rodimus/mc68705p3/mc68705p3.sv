@@ -1,6 +1,6 @@
 //============================================================================
 //
-//  Motorola MC68705P3 / P5 microcontroller (HMOS 6805 core, 2K EPROM part)
+//  Motorola MC68705P3 / P5 / R3 microcontroller (HMOS 6805 core; R3 = 1: the 4K EPROM part)
 //  Copyright (C) 2026 Rodimus
 //  Based on MAME src/devices/cpu/m6805 m6805.cpp, m68705.cpp, 6805ops.hxx (Aaron Giles, Vas Crabb, BSD-3-Clause)
 //
@@ -21,14 +21,18 @@
 //    * The timer is updated at the end of each instruction and of each interrupt entry by that part's cycle count.
 //    * Port inputs are sampled when the instruction reads them.
 //
-//  Memory map (11-bit address)
+//  Memory map (P3 / P5: 11-bit address)
 //    $000-$002 port A / B / C data, $004-$006 DDR A / B / C (write only, read $FF), $008 TDR, $009 TCR, $00B PCR,
 //    other $00x read $FF, $010-$07F RAM (112 bytes), $080-$7FF EPROM image (loaded with rom_wr, incl. MOR at $784,
 //    the bootstrap area $785-$7F7 and the vectors: timer $7F8, /IRQ $7FA, SWI $7FC, reset $7FE).  The CPU can not
-//    write the EPROM (no programming voltage).  PC is 16 bits wide; the address bus uses its low 11 bits.
+//    write the EPROM (no programming voltage).  PC is 16 bits wide; the address bus uses its low AW bits.
+//  R3 = 1 (12-bit address): as above plus $003 port D (input only: pd_in), $00A MISC (read / write register),
+//    $00E ACR (reads {5'b11111, MUX}; a write sets MUX = d2-0), $00F ARR (MUX 0-3: an_in byte MUX, else $FF; the A/D
+//    is not converted: the board drives an_in); EPROM image $080-$FFF with MOR at $F38, $F39-$F7F unused (reads $FF),
+//    bootstrap area $F80-$FF7, vectors at $FF8-$FFF.  MISC and MUX power up 0 and keep their value through reset.
 //
 //  Ports
-//    PA open drain: pa_out = latch | ~DDR.  PB / PC: the latch and DDR are output.  PC is 4 bits (reads $Fx).
+//    PA open drain: pa_out = latch | ~DDR.  PB / PC: the latch and DDR are output.  PC is 4 bits (reads $Fx; R3: 8).
 //    Latches power up as $FF (PB: PB_LATCH_INIT) and keep their value through reset; reset clears the DDRs.
 //    pa_wr_stb is high for one clk, together with the new pa_latch_out value, after each write to $000.
 //
@@ -39,7 +43,10 @@
 //============================================================================
 
 module mc68705p3 #(
-    parameter [7:0] PB_LATCH_INIT = 8'hFF
+    parameter [7:0] PB_LATCH_INIT = 8'hFF,
+    parameter bit   R3            = 1'b0,               // 1: MC68705R3 (4K map, 8-bit port C, port D, MISC, ACR / ARR)
+    parameter int   AW            = R3 ? 12 : 11,       // derived: address bits (do not set)
+    parameter int   PCW           = R3 ? 8 : 4          // derived: port C width (do not set)
 ) (
     input  wire        clk,
     input  wire        ce_4m,          // oscillator enable, one pulse per oscillator period
@@ -58,15 +65,19 @@ module mc68705p3 #(
     output wire [7:0]  pb_out,
     output wire [7:0]  pb_ddr,
 
-    // Port C (4-bit)
-    input  wire [3:0]  pc_in,
-    output wire [3:0]  pc_out,
-    output wire [3:0]  pc_ddr,
+    // Port C (4-bit; R3: 8-bit)
+    input  wire [PCW-1:0] pc_in,
+    output wire [PCW-1:0] pc_out,
+    output wire [PCW-1:0] pc_ddr,
 
     // EPROM loading
     input  wire        rom_wr,
-    input  wire [10:0] rom_addr,
-    input  wire [7:0]  rom_data
+    input  wire [AW-1:0] rom_addr,
+    input  wire [7:0]  rom_data,
+
+    // R3 only (ignored when R3 = 0): port D pins, A/D inputs AN3..AN0 = {an_in[31:24], ..., an_in[7:0]}
+    input  wire [7:0]  pd_in,
+    input  wire [31:0] an_in
 );
 
 // ---------------------------------------------------------------------------
@@ -85,9 +96,9 @@ localparam [3:0] ST_RST   = 4'd0,   // in reset / waiting for the first machine 
                  ST_VEC2  = 4'd10,  // vector low byte on md
                  ST_PULL  = 4'd11;  // stack reads
 
-localparam [1:0] VK_TIMER = 2'd0, VK_IRQ = 2'd1, VK_SWI = 2'd2, VK_RESET = 2'd3;   // vector = $7F8 + 2 * vk
+localparam [1:0] VK_TIMER = 2'd0, VK_IRQ = 2'd1, VK_SWI = 2'd2, VK_RESET = 2'd3;   // vector = $7F8 (R3 $FF8) + 2 * vk
 
-localparam [1:0] RS_IO = 2'd0, RS_RAM = 2'd1, RS_ROM = 2'd2;
+localparam [1:0] RS_IO = 2'd0, RS_RAM = 2'd1, RS_ROM = 2'd2, RS_FF = 2'd3;
 
 // ---------------------------------------------------------------------------
 // Declarations
@@ -133,8 +144,10 @@ reg  [7:0]  pa_latch;
 reg  [7:0]  pa_ddr_r;
 reg  [7:0]  pb_latch;
 reg  [7:0]  pb_ddr_r;
-reg  [3:0]  pc_latch;
-reg  [3:0]  pc_ddr_r;
+reg  [PCW-1:0] pc_latch;
+reg  [PCW-1:0] pc_ddr_r;
+reg  [7:0]  misc_r;      // R3: MISC register
+reg  [2:0]  acr_mux;     // R3: A/D channel select
 reg  [7:0]  tdr;
 reg  [7:0]  tcr;
 reg  [6:0]  prescale;
@@ -148,7 +161,7 @@ wire [2:0]  tdiv;
 wire [1:0]  tsrc;
 
 // memories
-(* ramstyle = "M10K" *) reg [7:0] eprom [0:2047];
+(* ramstyle = "M10K" *) reg [7:0] eprom [0:(1 << AW) - 1];
 reg  [7:0]  iram  [0:127];
 reg  [7:0]  rom_q;
 reg  [7:0]  ram_q;
@@ -157,9 +170,9 @@ reg  [1:0]  rsel;
 wire [7:0]  md;
 
 // combinational sequencer outputs
-reg  [10:0] ra;          // read address presented this clk, data on md next clk
+reg  [AW-1:0] ra;        // read address presented this clk, data on md next clk
 reg         we;
-reg  [10:0] wa;
+reg  [AW-1:0] wa;
 reg  [7:0]  wd;
 reg         bnd;         // part boundary this clk
 reg         tupd;        // timer update this clk (end of a part)
@@ -198,8 +211,8 @@ reg         bc;          // branch condition
 reg  [15:0] ea_c;        // address formed this clk
 reg  [7:0]  bmask;
 wire [15:0] rel_md;      // sign-extended md
-wire [10:0] sp_wa;       // stack write address
-wire [10:0] sp_ra;       // stack read address (pre-increment)
+wire [AW-1:0] sp_wa;     // stack write address
+wire [AW-1:0] sp_ra;     // stack read address (pre-increment)
 
 // timer update
 wire [6:0]  ps_mask;
@@ -241,7 +254,7 @@ always @(posedge clk) begin
 end
 
 always @(posedge clk) begin
-    if (we && wa[10:7] == 4'd0 && wa[6:4] != 3'd0) iram[wa[6:0]] <= wd;
+    if (we && wa[AW-1:7] == '0 && wa[6:4] != 3'd0) iram[wa[6:0]] <= wd;
     ram_q <= iram[ra[6:0]];
 end
 
@@ -249,20 +262,25 @@ always @(*) begin
     case (ra[3:0])
         4'h0: io_rd = (pa_latch & pa_ddr_r) | (pa_in & ~pa_ddr_r);
         4'h1: io_rd = (pb_latch & pb_ddr_r) | (pb_in & ~pb_ddr_r);
-        4'h2: io_rd = {4'hF, (pc_latch & pc_ddr_r) | (pc_in & ~pc_ddr_r)};
+        4'h2: io_rd = {{(8 - PCW){1'b1}}, (pc_latch & pc_ddr_r) | (pc_in & ~pc_ddr_r)};
+        4'h3: io_rd = R3 ? pd_in : 8'hFF;
         4'h8: io_rd = tdr;
         4'h9: io_rd = mor_mode ? (tcr | 8'h08) : (tcr & 8'hF7);
+        4'hA: io_rd = R3 ? misc_r : 8'hFF;
         4'hB: io_rd = {6'h3F, pcr_r};
+        4'hE: io_rd = R3 ? {5'b11111, acr_mux} : 8'hFF;
+        4'hF: io_rd = (R3 && !acr_mux[2]) ? an_in[{acr_mux[1:0], 3'b000} +: 8] : 8'hFF;
         default: io_rd = 8'hFF;
     endcase
 end
 
 always @(posedge clk) begin
     io_q <= io_rd;
-    rsel <= (ra[10:4] == 7'd0) ? RS_IO : (ra[10:7] == 4'd0) ? RS_RAM : RS_ROM;
+    rsel <= (ra[AW-1:4] == '0) ? RS_IO : (ra[AW-1:7] == '0) ? RS_RAM :
+            (R3 && ra >= AW'(12'hF39) && ra <= AW'(12'hF7F)) ? RS_FF : RS_ROM;   // R3: $F39-$F7F unused
 end
 
-assign md = (rsel == RS_IO) ? io_q : (rsel == RS_RAM) ? ram_q : rom_q;
+assign md = (rsel == RS_IO) ? io_q : (rsel == RS_RAM) ? ram_q : (rsel == RS_FF) ? 8'hFF : rom_q;
 
 // ---------------------------------------------------------------------------
 // Ports
@@ -304,8 +322,8 @@ assign req_any  = irq_eff | tim_pend;
 // ---------------------------------------------------------------------------
 assign opx    = (state == ST_OP) ? md : op;
 assign rel_md = {{8{md[7]}}, md};
-assign sp_wa  = {4'b0000, 2'b11, SP};
-assign sp_ra  = {4'b0000, 2'b11, SP + 5'd1};
+assign sp_wa  = {{(AW - 7){1'b0}}, 2'b11, SP};
+assign sp_ra  = {{(AW - 7){1'b0}}, 2'b11, SP + 5'd1};
 
 function automatic f_ill(input [7:0] o);
     begin
@@ -424,7 +442,7 @@ always @(*) begin
     n_state = state;  n_A = A;    n_X = X;      n_CC = CC;   n_PC = PC;   n_SP = SP;
     n_op = op;        n_hib = hib; n_ea = ea;   n_idx = idx; n_vk = vk;   n_pf = pf;
     n_ent = ent;      n_need_vec = need_vec;    n_brt = brt; n_cyc = cyc;
-    ra = PC[10:0];  we = 1'b0;  wa = ea[10:0];  wd = 8'h00;
+    ra = PC[AW-1:0];  we = 1'b0;  wa = ea[AW-1:0];  wd = 8'h00;
     bnd = 1'b0;  tupd = 1'b0;  take = 1'b0;  take_irq = 1'b0;
     ea_c  = 16'h0000;
     bmask = 8'h01 << op[3:1];
@@ -444,18 +462,18 @@ always @(*) begin
 
         ST_DEC: begin
             if (need_vec) begin
-                ra = {8'hFF, VK_RESET, 1'b0};  n_vk = VK_RESET;  n_need_vec = 1'b0;  n_state = ST_VEC;
+                ra = {{(AW - 3){1'b1}}, VK_RESET, 1'b0};  n_vk = VK_RESET;  n_need_vec = 1'b0;  n_state = ST_VEC;
             end else if (req_any && !CC[3]) begin
                 take = 1'b1;  take_irq = irq_eff;
                 n_vk = irq_eff ? VK_IRQ : VK_TIMER;
                 n_pf = 1'b1;  n_idx = 3'd0;  n_ent = 1'b1;  n_cyc = 4'd11;  n_state = ST_PUSH;
             end else begin
-                ra = PC[10:0];  n_PC = PC + 16'd1;  n_state = ST_OP;
+                ra = PC[AW-1:0];  n_PC = PC + 16'd1;  n_state = ST_OP;
             end
         end
 
         ST_FETCH: begin
-            ra = PC[10:0];  n_PC = PC + 16'd1;  n_state = ST_OP;
+            ra = PC[AW-1:0];  n_PC = PC + 16'd1;  n_state = ST_OP;
         end
 
         ST_OP: begin
@@ -467,9 +485,9 @@ always @(*) begin
                     4'h7: begin
                         n_ea = {8'h00, X};
                         if (md[3:0] == 4'hF) begin
-                            we = 1'b1;  wa = {3'b000, X};  wd = 8'h00;  n_CC = u_cc;
+                            we = 1'b1;  wa = {{(AW - 8){1'b0}}, X};  wd = 8'h00;  n_CC = u_cc;
                         end else begin
-                            ra = {3'b000, X};  n_state = ST_MEM;
+                            ra = {{(AW - 8){1'b0}}, X};  n_state = ST_MEM;
                         end
                     end
                     4'h8: begin
@@ -495,15 +513,15 @@ always @(*) begin
                     4'hF: begin
                         n_ea = {8'h00, X};
                         case (md[3:0])
-                            4'h7: begin we = 1'b1; wa = {3'b000, X}; wd = A; n_CC = b_cc; end
-                            4'hF: begin we = 1'b1; wa = {3'b000, X}; wd = X; n_CC = b_cc; end
+                            4'h7: begin we = 1'b1; wa = {{(AW - 8){1'b0}}, X}; wd = A; n_CC = b_cc; end
+                            4'hF: begin we = 1'b1; wa = {{(AW - 8){1'b0}}, X}; wd = X; n_CC = b_cc; end
                             4'hC: n_PC = {8'h00, X};
                             4'hD: begin n_pf = 1'b0; n_idx = 3'd0; n_state = ST_PUSH; end
-                            default: begin ra = {3'b000, X}; n_state = ST_MEM; end
+                            default: begin ra = {{(AW - 8){1'b0}}, X}; n_state = ST_MEM; end
                         endcase
                     end
                     default: begin                                        // operand byte follows
-                        ra = PC[10:0];  n_PC = PC + 16'd1;  n_state = ST_B1;
+                        ra = PC[AW-1:0];  n_PC = PC + 16'd1;  n_state = ST_B1;
                     end
                 endcase
             end
@@ -512,15 +530,15 @@ always @(*) begin
         ST_B1: begin
             n_state = ST_WAIT;
             case (op[7:4])
-                4'h0, 4'h1: begin n_ea = {8'h00, md}; ra = {3'b000, md}; n_state = ST_MEM; end
+                4'h0, 4'h1: begin n_ea = {8'h00, md}; ra = {{(AW - 8){1'b0}}, md}; n_state = ST_MEM; end
                 4'h2: if (bc) n_PC = PC + rel_md;
                 4'h3, 4'h6: begin
                     ea_c = {8'h00, md} + ((op[7:4] == 4'h6) ? {8'h00, X} : 16'h0000);
                     n_ea = ea_c;
                     if (op[3:0] == 4'hF) begin
-                        we = 1'b1;  wa = ea_c[10:0];  wd = 8'h00;  n_CC = u_cc;
+                        we = 1'b1;  wa = ea_c[AW-1:0];  wd = 8'h00;  n_CC = u_cc;
                     end else begin
-                        ra = ea_c[10:0];  n_state = ST_MEM;
+                        ra = ea_c[AW-1:0];  n_state = ST_MEM;
                     end
                 end
                 4'hA: begin
@@ -530,16 +548,16 @@ always @(*) begin
                         n_A = b_a;  n_X = b_x;  n_CC = b_cc;
                     end
                 end
-                4'hC, 4'hD: begin n_hib = md; ra = PC[10:0]; n_PC = PC + 16'd1; n_state = ST_B2; end
+                4'hC, 4'hD: begin n_hib = md; ra = PC[AW-1:0]; n_PC = PC + 16'd1; n_state = ST_B2; end
                 default: begin                                            // $Bx direct, $Ex IX1
                     ea_c = {8'h00, md} + ((op[7:4] == 4'hE) ? {8'h00, X} : 16'h0000);
                     n_ea = ea_c;
                     case (op[3:0])
-                        4'h7: begin we = 1'b1; wa = ea_c[10:0]; wd = A; n_CC = b_cc; end
-                        4'hF: begin we = 1'b1; wa = ea_c[10:0]; wd = X; n_CC = b_cc; end
+                        4'h7: begin we = 1'b1; wa = ea_c[AW-1:0]; wd = A; n_CC = b_cc; end
+                        4'hF: begin we = 1'b1; wa = ea_c[AW-1:0]; wd = X; n_CC = b_cc; end
                         4'hC: n_PC = ea_c;
                         4'hD: begin n_pf = 1'b0; n_idx = 3'd0; n_state = ST_PUSH; end
-                        default: begin ra = ea_c[10:0]; n_state = ST_MEM; end
+                        default: begin ra = ea_c[AW-1:0]; n_state = ST_MEM; end
                     endcase
                 end
             endcase
@@ -553,11 +571,11 @@ always @(*) begin
                 ea_c = {hib, md} + ((op[7:4] == 4'hD) ? {8'h00, X} : 16'h0000);
                 n_ea = ea_c;
                 case (op[3:0])
-                    4'h7: begin we = 1'b1; wa = ea_c[10:0]; wd = A; n_CC = b_cc; end
-                    4'hF: begin we = 1'b1; wa = ea_c[10:0]; wd = X; n_CC = b_cc; end
+                    4'h7: begin we = 1'b1; wa = ea_c[AW-1:0]; wd = A; n_CC = b_cc; end
+                    4'hF: begin we = 1'b1; wa = ea_c[AW-1:0]; wd = X; n_CC = b_cc; end
                     4'hC: n_PC = ea_c;
                     4'hD: begin n_pf = 1'b0; n_idx = 3'd0; n_state = ST_PUSH; end
-                    default: begin ra = ea_c[10:0]; n_state = ST_MEM; end
+                    default: begin ra = ea_c[AW-1:0]; n_state = ST_MEM; end
                 endcase
             end
         end
@@ -568,15 +586,15 @@ always @(*) begin
                 4'h0: begin                                               // BRSET / BRCLR: bit, then the offset
                     n_CC[0] = md[op[3:1]];
                     n_brt   = md[op[3:1]] ^ op[0];
-                    ra = PC[10:0];  n_PC = PC + 16'd1;  n_state = ST_B2;
+                    ra = PC[AW-1:0];  n_PC = PC + 16'd1;  n_state = ST_B2;
                 end
                 4'h1: begin
-                    we = 1'b1;  wa = ea[10:0];
+                    we = 1'b1;  wa = ea[AW-1:0];
                     wd = op[0] ? (md & ~bmask) : (md | bmask);
                 end
                 4'h3, 4'h6, 4'h7: begin
                     n_CC = u_cc;
-                    if (op[3:0] != 4'hD) begin we = 1'b1; wa = ea[10:0]; wd = u_r; end
+                    if (op[3:0] != 4'hD) begin we = 1'b1; wa = ea[AW-1:0]; wd = u_r; end
                 end
                 default: begin n_A = b_a; n_X = b_x; n_CC = b_cc; end
             endcase
@@ -594,20 +612,20 @@ always @(*) begin
             if (!pf && idx == 3'd1) begin
                 n_PC = ea;  n_state = ST_WAIT;
             end else if (idx == 3'd4) begin
-                n_CC[3] = 1'b1;  ra = {8'hFF, vk, 1'b0};  n_state = ST_VEC;
+                n_CC[3] = 1'b1;  ra = {{(AW - 3){1'b1}}, vk, 1'b0};  n_state = ST_VEC;
             end else begin
                 n_idx = idx + 3'd1;
             end
         end
 
         ST_VEC: begin
-            n_hib = md;  ra = {8'hFF, vk, 1'b1};  n_state = ST_VEC2;
+            n_hib = md;  ra = {{(AW - 3){1'b1}}, vk, 1'b1};  n_state = ST_VEC2;
         end
 
         ST_VEC2: begin
             n_PC = {hib, md};  n_state = ST_WAIT;
             if (vk == VK_RESET) begin
-                ra = {hib[2:0], md};  n_PC = {hib, md} + 16'd1;  n_state = ST_OP;
+                ra = {hib[AW-9:0], md};  n_PC = {hib, md} + 16'd1;  n_state = ST_OP;
             end
         end
 
@@ -701,7 +719,9 @@ end
 initial begin
     pa_latch = 8'hFF;
     pb_latch = PB_LATCH_INIT;
-    pc_latch = 4'hF;
+    pc_latch = {PCW{1'b1}};
+    misc_r   = 8'h00;
+    acr_mux  = 3'd0;
     tdiv_r   = 3'd7;
     tsrc_r   = 2'd0;
     tim_line = 1'b0;
@@ -709,28 +729,28 @@ initial begin
 end
 
 always @(posedge clk) begin
-    if (rom_wr && rom_addr == 11'h784) mor <= {rom_data[6:4], rom_data[2:0]};
+    if (rom_wr && rom_addr == (R3 ? AW'(12'hF38) : AW'(11'h784))) mor <= {rom_data[6:4], rom_data[2:0]};   // MOR
 end
 
 always @(posedge clk) begin
-    pa_wr_stb_r <= we && (wa == 11'h000);
+    pa_wr_stb_r <= we && (wa == '0);
     if (reset) begin
         pa_ddr_r <= 8'h00;
         pb_ddr_r <= 8'h00;
-        pc_ddr_r <= 4'h0;
+        pc_ddr_r <= '0;
         tdr      <= 8'hFF;
         tcr      <= 8'h7F;
         prescale <= 7'h7F;
         pcr_r    <= 2'b11;
         tim_pend <= 1'b0;
-    end else if (we && wa[10:4] == 7'd0) begin
+    end else if (we && wa[AW-1:4] == '0) begin
         case (wa[3:0])
             4'h0: pa_latch <= wd;
             4'h1: pb_latch <= wd;
-            4'h2: pc_latch <= wd[3:0];
+            4'h2: pc_latch <= wd[PCW-1:0];
             4'h4: pa_ddr_r <= wd;
             4'h5: pb_ddr_r <= wd;
-            4'h6: pc_ddr_r <= wd[3:0];
+            4'h6: pc_ddr_r <= wd[PCW-1:0];
             4'h8: tdr      <= wd;
             4'h9: begin
                 if (!mor_mode) begin
@@ -744,7 +764,9 @@ always @(posedge clk) begin
                     tim_pend <= tcr_line;
                 end
             end
+            4'hA: if (R3) misc_r  <= wd;
             4'hB: pcr_r <= {wd[1] | wd[0], wd[0]};
+            4'hE: if (R3) acr_mux <= wd[2:0];
             default: ;
         endcase
     end else if (tupd && tsrc != 2'd2) begin

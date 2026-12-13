@@ -10,13 +10,19 @@
 // no DSP blocks; the operator registers and the operator / channel state are small RAMs. The FM engine shared with our
 // other Yamaha FM chips (Rodimus_Chips_MiSTer/fmsv): fmsv_rate / fmsv_eg (effective rates, key state + envelope),
 // fmsv_op (operator output incl. the OPL2 waveforms; sine + power in one M10K ROM), fmsv_fp (YM3014 format).
+//
+// TYPE        0 = YM3526 (OPL), 1 = YM3812 (OPL2: register 01 bit 5 WSE + E0-F5 waveform select),
+//             2 = YM3526 or YM3812 chosen at run time by the opl2 input (opl2 = 0 behaves as TYPE 0, opl2 = 1 as TYPE 1).
+// opl2        TYPE 2 only (ignored otherwise): sampled while rst is high, the value in the last rst clk holds until the
+//             next reset; changes outside rst have no effect. Power-up without a reset = opl2 0 (YM3526).
 
 module ym3526sv #(
-    parameter int TYPE  = 0,                    // 0 = YM3526 (OPL), 1 = YM3812 (OPL2)
+    parameter int TYPE  = 0,                    // 0 = YM3526 (OPL), 1 = YM3812 (OPL2), 2 = chosen at run time by opl2
     parameter int QLOG2 = 4                     // bus event queue depth = 2 ** QLOG2
 ) (
     input  logic               clk,
     input  logic               rst,             // power-on reset (synchronous, high)
+    input  logic               opl2,            // TYPE 2: 1 = YM3812, 0 = YM3526 (taken while rst is high)
     input  logic               ce,              // chip clock enable (phiM), one pulse per chip clock
     input  logic               cs_n,            // /CS
     input  logic               we_n,            // /WR
@@ -34,9 +40,23 @@ module ym3526sv #(
 // ---------------------------------------------------------------------------------------------------------------
 // constants
 // ---------------------------------------------------------------------------------------------------------------
+localparam bit DYN  = (TYPE == 2);              // chip chosen at run time by opl2
 localparam bit OPL2 = (TYPE == 1);
 localparam int QN = 1 << QLOG2;
 localparam logic [QLOG2:0] QFULL = {1'b1, {QLOG2{1'b0}}};   // QN as a count
+
+// osel = 1: the chip is a YM3812 (constant for TYPE 0 / 1). TYPE 2: opl2 while rst is high, else the value latched then.
+logic osel;
+generate
+    if (DYN) begin : g_dyn
+        logic opl2_q = 1'b0;
+        always_ff @(posedge clk) if (rst) opl2_q <= opl2;
+        assign osel = rst ? opl2 : opl2_q;
+    end else begin : g_fix
+        assign osel = OPL2;
+        wire unused_opl2 = opl2;
+    end
+endgenerate
 
 localparam logic [3:0] S_IDLE = 4'd0;
 localparam logic [3:0] S_GLB  = 4'd1;
@@ -410,7 +430,7 @@ always_ff @(posedge clk) begin
         m60[bk_a] <= bk_d;
     if (bk_we && bk_sel == 3'd4)
         m80[bk_a] <= bk_d;
-    if (OPL2 && bk_we && bk_sel == 3'd7)
+    if (osel && bk_we && bk_sel == 3'd7)
         me0[bk_a] <= bk_d[1:0];
     q20 <= m20[op_ra];
     q40 <= m40[op_ra];
@@ -534,7 +554,7 @@ always_comb begin
     // sustain level (fmsv_eg: 15 means 31), key-scale rate
     csl4 = b80[7:4];
     cksr = b20[4] ? ckc : {2'b00, ckc[3:2]};
-    cws  = (OPL2 && wse) ? be0 : 2'd0;
+    cws  = (osel && wse) ? be0 : 2'd0;
 end
 
 // rates: register rate x 4 + the key-scale rate; EG type (register 20 bit 5) holds the sustain level (rate 0)
@@ -718,7 +738,7 @@ always_ff @(posedge clk) begin
         wse       <= 1'b0;
         r08       <= 2'd0;
         rbd       <= 8'd0;
-        for (int i = 0; i < 9; i++) begin
+        for (int i = 0; i < 9; i = i + 1) begin
             ra0[i] <= 8'd0;
             rb0[i] <= 6'd0;
             rc0[i] <= 4'd0;
@@ -768,7 +788,7 @@ always_ff @(posedge clk) begin
                         wse <= 1'b0;
                         r08 <= 2'd0;
                         rbd <= 8'd0;
-                        for (int i = 0; i < 9; i++) begin
+                        for (int i = 0; i < 9; i = i + 1) begin
                             ra0[i] <= 8'd0;
                             rb0[i] <= 6'd0;
                             rc0[i] <= 4'd0;
@@ -793,7 +813,7 @@ always_ff @(posedge clk) begin
                             3'd7: fe0[qhead[12:8]] <= 1'b0;
                             default: ;
                         endcase
-                        if (OPL2 && qhead[15:8] == 8'h01)
+                        if (osel && qhead[15:8] == 8'h01)
                             wse <= qhead[5];
                         if (qhead[15:8] == 8'h08)
                             r08 <= qhead[7:6];

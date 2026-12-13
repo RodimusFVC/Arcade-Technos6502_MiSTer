@@ -43,6 +43,16 @@
         <dip name="Unknown" bits="15" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            06 10 00 00 FF FF 9F FD FF FF 80 80 00 01 80 80
+            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="ssozumo.zip">
         <part crc="86968f46" name="ic61.g01"/>
@@ -83,16 +93,6 @@
         <part crc="cd1c8fe6" name="ic42.gd0"/>
         <part crc="935578d0" name="ic41.ge0"/>
         <part crc="5a3bf1ba" name="ic40.gf0"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            06 10 00 00 FF FF 9F FD FF FF 80 80 00 01 80 80
-            04 03 01 02 05 06 12 11 0C 0B 09 0A 0D 0E 13 14
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-        </part>
     </rom>
 
     <!-- Index 3: Hiscore -->

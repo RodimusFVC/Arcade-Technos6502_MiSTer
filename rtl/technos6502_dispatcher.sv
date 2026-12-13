@@ -74,7 +74,7 @@ localparam chip_pool_pkg::m6809_i_t     M6809_IDLE = '{reset_n: 1'b0, halt_n: 1'
                                                        dmabreq_n: 1'b1, tsc: 1'b0, d: 8'h00};
 // ym3526 idle: held in power-on reset, bus inactive
 localparam chip_pool_pkg::ym3526_i_t    YM_IDLE = '{rst: 1'b1, ce: 1'b0, cs_n: 1'b1, we_n: 1'b1, rd_n: 1'b1, a0: 1'b0,
-                                                    din: 8'h00, ic_n: 1'b1};
+                                                    din: 8'h00, ic_n: 1'b1, opl2: 1'b0};
 
 /////////////////////////////  Shared CPU / sound chip pool  /////////////////////////////
 
@@ -127,7 +127,7 @@ mc68705p3 u_mc68705p3_0
     .clk(clk), .ce_4m(mc68705p3_0_i.ce_4m), .reset(mc68705p3_0_i.reset), .irq_n(mc68705p3_0_i.irq_n),
     .pa_in(mc68705p3_0_i.pa_in), .pa_out(mcu_pa_out), .pa_latch_out(mcu_pa_latch), .pa_wr_stb(mcu_pa_stb),
     .pb_in(mc68705p3_0_i.pb_in), .pb_out(mcu_pb_out), .pb_ddr(mcu_pb_ddr),
-    .pc_in(mc68705p3_0_i.pc_in), .pc_out(mcu_pc_out), .pc_ddr(mcu_pc_ddr),
+    .pc_in(mc68705p3_0_i.pc_in[3:0]), .pd_in(mc68705p3_0_i.pd_in), .an_in(mc68705p3_0_i.an_in), .pc_out(mcu_pc_out), .pc_ddr(mcu_pc_ddr),
     .rom_wr(mcu_rom_wr), .rom_addr(ioctl_addr[10:0]), .rom_data(ioctl_dout)
 );
 assign mc68705p3_0_o.pa_out       = mcu_pa_out;
@@ -135,8 +135,8 @@ assign mc68705p3_0_o.pa_latch_out = mcu_pa_latch;
 assign mc68705p3_0_o.pa_wr_stb    = mcu_pa_stb;
 assign mc68705p3_0_o.pb_out       = mcu_pb_out;
 assign mc68705p3_0_o.pb_ddr       = mcu_pb_ddr;
-assign mc68705p3_0_o.pc_out       = mcu_pc_out;
-assign mc68705p3_0_o.pc_ddr       = mcu_pc_ddr;
+assign mc68705p3_0_o.pc_out       = {4'h0, mcu_pc_out};      // P3: port C is 4 bits
+assign mc68705p3_0_o.pc_ddr       = {4'h0, mcu_pc_ddr};
 
 // m6809_0: MC6809E sound CPU (1.5 MHz) - maniach: chips-repo m6809sv (E / Q levels from the board)
 m6809sv #(.MODEL("MC6809E")) m6809_0
